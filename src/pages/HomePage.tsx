@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useAppState } from '../context/AppState';
-import { getAllBillsSorted, getMemberDebtSummaries } from '../services/analytics';
+import { getMemberDebtSummaries } from '../services/analytics';
 import { buildBillRecordFromParsed, buildDefaultLineMapping } from '../services/billBuilder';
 import { parseAttBillFromFile } from '../services/attParser';
 import { BillRow, DataCard, PageHeader, SummaryCard } from '../ui';
@@ -52,8 +52,13 @@ export function HomePage() {
   const [lineMapping, setLineMapping] = useState<Record<number, string>>({});
   const [showMappingDialog, setShowMappingDialog] = useState(false);
 
-  const sortedBills = useMemo(() => getAllBillsSorted(bills), [bills]);
-  const recentBills = useMemo(() => sortedBills.slice(0, 4), [sortedBills]);
+  const recentBills = useMemo(
+    () =>
+      [...bills]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 3),
+    [bills]
+  );
   const debtSummaries = useMemo(() => getMemberDebtSummaries(members, bills), [members, bills]);
   const totalOutstanding = debtSummaries.reduce((sum, row) => sum + row.balance, 0);
 
@@ -174,7 +179,7 @@ export function HomePage() {
     setParseError(null);
   }, []);
 
-  const hasBills = sortedBills.length > 0;
+  const hasBills = bills.length > 0;
   const allCaughtUp = hasBills && totalOutstanding === 0;
 
   const showParsingState = isParsing;
@@ -202,7 +207,7 @@ export function HomePage() {
           borderRadius: 2,
           border: '1px dashed',
           borderColor: dragOver ? 'primary.main' : 'divider',
-          bgcolor: dragOver ? 'primary.light' : showParsingState ? 'primary.light' : 'background.paper',
+          bgcolor: dragOver ? 'primary.light' : showParsingState ? 'primary.light' : 'rgba(252, 107, 107, 0.08)',
           transition: 'border-color 0.2s, background-color 0.2s',
         }}
       >

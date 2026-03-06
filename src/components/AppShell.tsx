@@ -7,7 +7,6 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import CalculateRoundedIcon from '@mui/icons-material/CalculateRounded';
 import {
-  AppBar,
   Badge,
   Box,
   Button,
@@ -24,15 +23,17 @@ import { getMemberDebtSummaries } from '../services/analytics';
 
 const NAV_ITEMS = [
   { path: '/home', label: 'Home', icon: <HomeOutlinedIcon sx={{ fontSize: 20 }} /> },
-  { path: '/bills', label: 'Bills', icon: <ReceiptLongOutlinedIcon sx={{ fontSize: 20 }} /> },
-  { path: '/paid', label: 'Paid', icon: <CheckCircleOutlinedIcon sx={{ fontSize: 20 }} /> },
+  { path: '/bills', label: 'Outstanding', icon: <ReceiptLongOutlinedIcon sx={{ fontSize: 20 }} /> },
+  { path: '/paid', label: 'All done', icon: <CheckCircleOutlinedIcon sx={{ fontSize: 20 }} /> },
   { path: '/settings', label: 'Settings', icon: <SettingsOutlinedIcon sx={{ fontSize: 20 }} /> },
 ] as const;
 
-function tabValueFromPath(pathname: string): string {
+function tabValueFromPath(pathname: string): string | false {
+  if (pathname === '/' || pathname === '/home' || pathname.startsWith('/home/')) return '/home';
   if (pathname.startsWith('/bills')) return '/bills';
-  const match = NAV_ITEMS.find((item) => pathname === item.path || pathname.startsWith(item.path + '/'));
-  return match ? match.path : '/home';
+  if (pathname === '/paid' || pathname.startsWith('/paid/')) return '/paid';
+  if (pathname === '/settings' || pathname.startsWith('/settings/')) return '/settings';
+  return false;
 }
 
 export function AppShell({ children }: PropsWithChildren) {
@@ -49,15 +50,67 @@ export function AppShell({ children }: PropsWithChildren) {
   }).length;
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <AppBar
-        position="sticky"
-        color="inherit"
-        elevation={0}
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', position: 'relative' }}>
+      {/* Background gradient blobs */}
+      <Box
+        aria-hidden="true"
         sx={{
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Coral blob — left center */}
+        <Box
+          sx={{
+            position: 'absolute',
+            width: 600,
+            height: 600,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(255,107,107,0.22) 0%, transparent 70%)',
+            filter: 'blur(72px)',
+            left: '-8%',
+            top: '18%',
+          }}
+        />
+        {/* Yellow blob — right top */}
+        <Box
+          sx={{
+            position: 'absolute',
+            width: 520,
+            height: 520,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(255,210,100,0.20) 0%, transparent 70%)',
+            filter: 'blur(72px)',
+            right: '-6%',
+            top: '8%',
+          }}
+        />
+        {/* Purple blob — top left */}
+        <Box
+          sx={{
+            position: 'absolute',
+            width: 480,
+            height: 480,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(150,130,220,0.18) 0%, transparent 70%)',
+            filter: 'blur(72px)',
+            left: '22%',
+            top: '-8%',
+          }}
+        />
+      </Box>
+      {/* Header — toolbar + tabs in one div */}
+      <Box
+        component="header"
+        sx={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1100,
+          background: 'linear-gradient(135deg, #FF7A75 0%, #F26664 45%, #D94A54 100%)',
+          boxShadow: 'inset 0 -1px rgba(255,255,255,0.15)',
         }}
       >
         <Container maxWidth="md" disableGutters sx={{ px: { xs: 2, sm: 3 } }}>
@@ -98,7 +151,7 @@ export function AppShell({ children }: PropsWithChildren) {
                 color: 'inherit',
               }}
             >
-              <IconButton size="small" sx={{ color: 'primary.main' }} aria-label="Debt Cruncher home">
+              <IconButton size="small" sx={{ color: 'primary.main', bgcolor: 'rgba(255, 255, 255, 1)' }} aria-label="Debt Cruncher home">
                 <CalculateRoundedIcon sx={{ fontSize: 24 }} />
               </IconButton>
               <Typography
@@ -106,7 +159,7 @@ export function AppShell({ children }: PropsWithChildren) {
                   fontFamily: "'Bricolage Grotesque', sans-serif",
                   fontSize: 18,
                   fontWeight: 700,
-                  color: 'text.primary',
+                  color: 'rgba(255, 255, 255, 1)',
                 }}
               >
                 Debt Cruncher
@@ -118,9 +171,11 @@ export function AppShell({ children }: PropsWithChildren) {
             value={tabValueFromPath(location.pathname)}
             variant="fullWidth"
             sx={{
-              minHeight: 44,
-              '& .MuiTab-root': { minHeight: 44, textTransform: 'none', fontSize: 14 },
-              '& .MuiTabs-indicator': { backgroundColor: 'primary.main' },
+              minHeight: 48,
+              '& .MuiTab-root': { minHeight: 48, textTransform: 'none', fontSize: 16, color: 'rgba(255, 255, 255, 1)' },
+              '& .MuiTab-root:not(.Mui-selected)': { fontWeight: 500 },
+              '& .MuiTab-root.Mui-selected': { fontWeight: 700, color: 'rgba(255, 255, 255, 1)' },
+              '& .MuiTabs-indicator': { backgroundColor: 'rgba(255, 255, 255, 1)', height: 4 },
             }}
           >
             {NAV_ITEMS.map((item) => (
@@ -131,7 +186,7 @@ export function AppShell({ children }: PropsWithChildren) {
                 value={item.path}
                 icon={
                   item.path === '/bills' && totalOutstanding > 0 ? (
-                    <Badge badgeContent={outstandingCount} color="primary" max={9} sx={{ '& .MuiBadge-badge': { fontSize: 10 } }}>
+                    <Badge badgeContent={outstandingCount} color="primary" max={9} sx={{ '& .MuiBadge-badge': { fontSize: 10, backgroundColor: 'rgba(255, 255, 255, 1)', color: 'rgba(252, 107, 107, 1)' } }}>
                       {item.icon}
                     </Badge>
                   ) : (
@@ -144,8 +199,8 @@ export function AppShell({ children }: PropsWithChildren) {
             ))}
           </Tabs>
         </Container>
-      </AppBar>
-      <Container maxWidth="md" sx={{ py: 5, px: { xs: 2, sm: 3 } }}>
+      </Box>
+      <Container maxWidth="md" sx={{ py: 5, px: { xs: 2, sm: 3 }, position: 'relative' }}>
         {children}
       </Container>
     </Box>

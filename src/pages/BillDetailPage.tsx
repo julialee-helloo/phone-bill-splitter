@@ -179,7 +179,7 @@ export function BillDetailPage() {
               <TableCell align="right" sx={{ width: 90 }}>Overage</TableCell>
               <TableCell align="right" sx={{ width: 110 }}>Total</TableCell>
               <TableCell align="left" sx={{ width: 56, minWidth: 56 }}>Paid</TableCell>
-              <TableCell align="left" sx={{ width: 100, minWidth: 100 }}>Action</TableCell>
+              <TableCell align="left" sx={{ width: 100, minWidth: 100 }}>Collect</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -258,7 +258,7 @@ export function BillDetailPage() {
         >
           <Collapse in={overageExpanded}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Included {formatGb(bill.effectiveIncludedDataGb)} (plan) · Used {formatGb(totalDataUsedGb)} · Overage {formatGb(bill.overageGb)} @ {formatCurrency(bill.overageRate)}/GB = {formatCurrency(bill.overageTotal)}
+              Included {formatGb(bill.effectiveIncludedDataGb)} (plan) · Used {formatGb(totalDataUsedGb)} · Overage {formatGb(bill.overageGb)} ({Math.ceil(bill.overageGb)} GB charged @ {formatCurrency(bill.overageRate)}/GB) = {formatCurrency(bill.overageTotal)}
             </Typography>
             <Box sx={tableContainerSx}>
               <Table size="small" sx={{ '& .MuiTableCell-root:first-of-type': { pl: 2 } }}>

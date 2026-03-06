@@ -35,26 +35,27 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const onSaveBill = useCallback(
     (bill: BillRecord) => {
-      const next = [bill, ...bills];
-      upsertBills(next);
+      upsertBills((prev) => [bill, ...prev]);
     },
-    [bills, upsertBills]
+    [upsertBills]
   );
 
   const onDeleteBill = useCallback(
     (billId: string) => {
-      const target = bills.find((b) => b.id === billId);
-      if (!target) return;
-      if (!window.confirm(`Delete ${target.billingPeriod}? This cannot be undone.`)) return;
-      upsertBills(bills.filter((b) => b.id !== billId));
+      upsertBills((prev) => {
+        const target = prev.find((b) => b.id === billId);
+        if (!target) return prev;
+        if (!window.confirm(`Delete ${target.billingPeriod}? This cannot be undone.`)) return prev;
+        return prev.filter((b) => b.id !== billId);
+      });
     },
-    [bills, upsertBills]
+    [upsertBills]
   );
 
   const onMarkMonthPaid = useCallback(
     (billId: string) => {
-      upsertBills(
-        bills.map((bill) => {
+      upsertBills((prev) =>
+        prev.map((bill) => {
           if (bill.id !== billId) return bill;
           return {
             ...bill,
@@ -70,13 +71,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         })
       );
     },
-    [bills, upsertBills]
+    [upsertBills]
   );
 
   const onToggleSplitPaid = useCallback(
     (billId: string, memberId: string, paid: boolean, markedPaidBy?: string) => {
-      upsertBills(
-        bills.map((bill) => {
+      upsertBills((prev) =>
+        prev.map((bill) => {
           if (bill.id !== billId) return bill;
           const allPaidAfter = bill.splits
             .map((s) => (s.memberId === memberId ? paid : s.paid))
@@ -100,7 +101,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         })
       );
     },
-    [bills, upsertBills]
+    [upsertBills]
   );
 
   const value = useMemo(

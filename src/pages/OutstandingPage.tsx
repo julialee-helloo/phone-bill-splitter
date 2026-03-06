@@ -18,7 +18,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { useAppState } from '../context/AppState';
-import { getAllBillsSorted, getMemberDebtSummaries } from '../services/analytics';
+import { getBillStatus, getMemberDebtSummaries } from '../services/analytics';
 import { formatCurrency, formatCurrencyWithSuffix } from '../services/formatters';
 import { venmoRequestUrl } from '../services/payments';
 import { BillRow, DataCard, PageHeader, PaymentActionIcons, SummaryCard } from '../ui';
@@ -39,7 +39,17 @@ export function OutstandingPage() {
   );
 
   const totalOutstanding = debtSummaries.reduce((sum, row) => sum + row.balance, 0);
-  const allBills = useMemo(() => getAllBillsSorted(bills), [bills]);
+  const unpaidBillsList = useMemo(
+    () =>
+      bills
+        .filter((b) => {
+          const s = getBillStatus(b);
+          return s === 'unpaid' || s === 'partially_paid';
+        })
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 3),
+    [bills]
+  );
   const unpaidBills = useMemo(
     () => bills.filter((b) => b.splits.some((s) => !s.paid)),
     [bills]
@@ -73,7 +83,7 @@ export function OutstandingPage() {
   return (
     <Stack spacing={4}>
       <PageHeader
-        title="Bills"
+        title="Outstanding"
         subtitle="All bills. Outstanding balances by member. Click a row to view details."
       />
 
@@ -132,7 +142,7 @@ export function OutstandingPage() {
             </Box>
           }
         >
-          <Box sx={{ bgcolor: '#FFFFFF', borderRadius: 3, overflow: 'hidden', mt: 2 }}>
+          <Box sx={{ bgcolor: '#FFFFFF', borderRadius: '32px', overflow: 'hidden', mt: 2 }}>
             <Box sx={{ pb: 2 }}>
               <Table size="small" sx={{ width: '100%', '& .MuiTableCell-root:first-of-type': { pl: 2 } }}>
               <TableHead>
@@ -146,7 +156,7 @@ export function OutstandingPage() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {outstandingSummaries.map((summary) => {
+                {outstandingSummaries.map((summary, index) => {
                   const member = members.find((m) => m.id === summary.memberId);
                   const venmoHandle = member?.venmoHandle?.replace(/^@/, '');
                   const venmoLink =
@@ -157,10 +167,11 @@ export function OutstandingPage() {
                   const hasUnpaid = unpaidItems.length > 0;
                   const isPaid = summary.balance === 0;
                   const isExpanded = expandedMemberIds.has(summary.memberId);
+                  const isLastRow = index === outstandingSummaries.length - 1;
 
                   return (
                     <React.Fragment key={summary.memberId}>
-                      <TableRow hover sx={{ '& .MuiTableCell-root': { borderBottom: isExpanded ? 'none' : '1px solid #e5e7eb' } }}>
+                      <TableRow hover sx={{ '& .MuiTableCell-root': { borderBottom: isExpanded || isLastRow ? 'none' : '1px solid #e5e7eb' } }}>
                         <TableCell align="left" sx={{ width: 48, pl: 2 }}>
                           {hasUnpaid ? (
                             <IconButton
@@ -218,9 +229,9 @@ export function OutstandingPage() {
                         </TableCell>
                       </TableRow>
                       <TableRow sx={{ visibility: isExpanded ? 'visible' : 'collapse', '& .MuiTableCell-root': { borderTop: 'none' } }}>
-                        <TableCell colSpan={6} sx={{ py: 0, borderBottom: '1px solid #e5e7eb', verticalAlign: 'top' }}>
+                        <TableCell colSpan={6} sx={{ py: 0, borderBottom: isLastRow ? 'none' : '1px solid #e5e7eb', verticalAlign: 'top' }}>
                           <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-                            <Stack sx={{ py: 1, pl: 6 }} direction="row" flexWrap="wrap" gap={1.5}>
+                            <Stack sx={{ py: 0.5, pl: 6 }} direction="row" flexWrap="wrap" gap={1.5}>
                               {unpaidItems.map((item) => (
                                 <Box
                                   key={item.billId}
@@ -231,7 +242,7 @@ export function OutstandingPage() {
                                     alignItems: 'center',
                                     gap: 0.5,
                                     px: 3,
-                                    py: 2,
+                                    py: 1.25,
                                     borderRadius: '96px',
                                     bgcolor: '#f6f7f8',
                                     border: 'none',
@@ -276,13 +287,29 @@ export function OutstandingPage() {
         </DataCard>
       )}
 
-      {allBills.length > 0 ? (
-        <DataCard title="Bills">
+      {unpaidBillsList.length > 0 ? (
+        <DataCard title="Outstanding by month">
           <Stack spacing={2}>
-            {allBills.map((bill) => (
+            {unpaidBillsList.map((bill) => (
               <BillRow key={bill.id} bill={bill} onOpen={(id) => navigate(`/bills/${id}`)} />
             ))}
           </Stack>
+        </DataCard>
+      ) : hasBills ? (
+        <DataCard title="Outstanding by month">
+          <Typography
+            sx={{
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: 15,
+              fontWeight: 400,
+              color: 'text.secondary',
+              textAlign: 'center',
+              py: 5,
+              lineHeight: 1.5,
+            }}
+          >
+            No unpaid bills — you&apos;re all caught up.
+          </Typography>
         </DataCard>
       ) : (
         <DataCard title="No bills yet">

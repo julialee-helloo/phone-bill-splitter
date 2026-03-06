@@ -7,7 +7,7 @@
 export const colors = {
   // Core backgrounds
   surface: '#FFFFFF',
-  surfaceSubtle: '#FFFFFF',
+  surfaceSubtle: '#EEEDF8',
   surfaceMuted: '#F6F7F8',
   border: '#E5E7EB',
   borderSubtle: '#F3F4F6',

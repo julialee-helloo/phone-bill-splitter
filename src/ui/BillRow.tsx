@@ -24,7 +24,7 @@ export function BillRow({ bill, onOpen }: BillRowProps) {
         gap: 3,
         p: 2,
         border: 'none',
-        borderRadius: 3,
+        borderRadius: '32px',
         bgcolor: '#FFFFFF',
         cursor: 'pointer',
         textAlign: 'left',

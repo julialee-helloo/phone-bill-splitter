@@ -97,6 +97,10 @@ const parseSharedGroupTotal = (flatText: string): number | null => {
   return count > 0 ? round2(total) : null;
 };
 
+/**
+ * AT&T bills overage in 1 GB increments: each additional GB (or fraction) adds the full per-GB rate.
+ * e.g. 2.99 GB over @ $15/GB = 3 × $15 = $45 (not 2.99 × $15 = $44.85).
+ */
 const parseOverage = (flatText: string): { overageGb: number; overageRate: number; overageTotal: number } => {
   const explicit = flatText.match(
     /Overage:\s*([0-9]+(?:\.[0-9]+)?)\s*GB\s*at\s*\$([0-9]+(?:\.[0-9]+)?)\s*per\s*GB/i
@@ -104,20 +108,22 @@ const parseOverage = (flatText: string): { overageGb: number; overageRate: numbe
   if (explicit) {
     const overageGb = Number(explicit[1]);
     const overageRate = Number(explicit[2]);
+    const chargedGb = Math.ceil(overageGb);
     return {
       overageGb,
       overageRate,
-      overageTotal: round2(overageGb * overageRate),
+      overageTotal: round2(chargedGb * overageRate),
     };
   }
 
   const fallback = flatText.match(/Overage\s+([0-9]+(?:\.[0-9]+)?)/i);
   const overageGb = fallback ? Number(fallback[1]) : 0;
   const overageRate = 15;
+  const chargedGb = Math.ceil(overageGb);
   return {
     overageGb,
     overageRate,
-    overageTotal: round2(overageGb * overageRate),
+    overageTotal: round2(chargedGb * overageRate),
   };
 };
 

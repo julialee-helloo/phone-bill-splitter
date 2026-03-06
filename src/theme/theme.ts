@@ -204,7 +204,6 @@ export const appTheme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          fontWeight: 500,
           fontSize: 14,
         },
       },
@@ -362,7 +361,7 @@ export const appTheme = createTheme({
       styleOverrides: {
         root: {
           '&.Mui-checked': {
-            color: colors.success,
+            color: colors.textSecondary,
           },
         },
       },
