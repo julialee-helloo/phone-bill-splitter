@@ -1,0 +1,114 @@
+{
+  "version": "2.8",
+  "children": [
+    {
+      "type": "frame",
+      "id": "bi8Au",
+      "x": 0,
+      "y": -737,
+      "name": "Frame",
+      "clip": true,
+      "width": 800,
+      "height": 600,
+      "fill": "#FFFFFF",
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "M8sXA",
+      "x": 0,
+      "y": 0,
+      "name": "Home",
+      "width": 360,
+      "height": 640,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "./images/generated-1772677656129.png",
+        "mode": "fill"
+      },
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "NdIBT",
+      "x": 380,
+      "y": 0,
+      "name": "Outstanding",
+      "width": 360,
+      "height": 640,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "./images/generated-1772677662450.png",
+        "mode": "fill"
+      },
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "MTEZU",
+      "x": 760,
+      "y": 0,
+      "name": "Paid",
+      "width": 360,
+      "height": 640,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "./images/generated-1772677667895.png",
+        "mode": "fill"
+      },
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "SXSF8",
+      "x": 0,
+      "y": 660,
+      "name": "Bill Detail",
+      "width": 360,
+      "height": 640,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "./images/generated-1772677674819.png",
+        "mode": "fill"
+      },
+      "layout": "none"
+    },
+    {
+      "type": "frame",
+      "id": "qZCgV",
+      "x": 380,
+      "y": 660,
+      "name": "Settings",
+      "width": 360,
+      "height": 640,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "./images/generated-1772677680710.png",
+        "mode": "fill"
+      },
+      "layout": "none"
+    },
+    {
+      "type": "rectangle",
+      "id": "mQ3pg",
+      "x": 22,
+      "y": -1561,
+      "fill": {
+        "type": "image",
+        "enabled": true,
+        "url": "images/image.png",
+        "mode": "fill"
+      },
+      "width": 918,
+      "height": 732
+    }
+  ],
+  "imports": {
+    "a": "pencil:halo.lib.pen"
+  }
+}
